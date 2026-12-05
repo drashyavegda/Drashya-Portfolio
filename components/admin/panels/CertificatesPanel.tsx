@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { ArrowLeft, ChevronDown, ChevronUp, Eye, EyeOff, Plus, Sparkles, Loader2 } from 'lucide-react';
+import { ArrowLeft, ChevronDown, ChevronUp, Plus, Sparkles, Loader2 } from 'lucide-react';
 import type { PanelProps } from '../AdminDashboard';
 import {
   AdminCard,
@@ -72,7 +72,7 @@ export default function CertificatesPanel({ snap, applySnapshot }: PanelProps) {
         org: extracted.org || f.org,
         date: extracted.date || f.date,
         file: fileUrl,
-        visible: false,
+        visible: true,
         kind: file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf') ? 'pdf' : 'image',
       }));
       toast('success', 'Certificate details extracted. Review them before saving.');
@@ -120,16 +120,6 @@ export default function CertificatesPanel({ snap, applySnapshot }: PanelProps) {
       toast('error', err instanceof AdminApiError ? err.message : 'Failed to save certificate.');
     } finally {
       setSaving(false);
-    }
-  };
-
-  const toggleVisibility = async (certificate: Certificate) => {
-    try {
-      const snapshot = await updateItem('certificates', certificate.id, { ...certificate, visible: certificate.visible === false });
-      applySnapshot(snapshot);
-      toast('success', certificate.visible === false ? 'Certificate is now visible on the website.' : 'Certificate hidden from the website.');
-    } catch (err) {
-      toast('error', err instanceof AdminApiError ? err.message : 'Could not update certificate visibility.');
     }
   };
 
@@ -199,16 +189,7 @@ export default function CertificatesPanel({ snap, applySnapshot }: PanelProps) {
                 { value: 'pdf', label: 'PDF document' },
               ]}
             />
-            <SelectField
-              label="Visibility"
-              value={certForm.visible === false ? 'private' : 'public'}
-              onChange={(v) => setCertForm((f) => ({ ...f, visible: v === 'public' }))}
-              options={[
-                { value: 'public', label: 'Public — visible to visitors' },
-                { value: 'private', label: 'Private — admin only' },
-              ]}
-            />
-            <div className="sm:col-span-2">
+              <div className="sm:col-span-2">
               <FileUploadField
                 label="Certificate file"
                 value={certForm.file}
@@ -272,9 +253,6 @@ export default function CertificatesPanel({ snap, applySnapshot }: PanelProps) {
                     <span className="chip !px-2 !py-0.5 font-mono text-[10px]">#{index + 1}</span>
                     <button type="button" onClick={() => void moveCertificate(index, -1)} disabled={index === 0} aria-label={`Move ${c.title} up`} className="rounded-lg border border-line/25 p-1 text-muted hover:text-neon disabled:opacity-30"><ChevronUp className="h-3 w-3" /></button>
                     <button type="button" onClick={() => void moveCertificate(index, 1)} disabled={index === sortedCertificates.length - 1} aria-label={`Move ${c.title} down`} className="rounded-lg border border-line/25 p-1 text-muted hover:text-neon disabled:opacity-30"><ChevronDown className="h-3 w-3" /></button>
-                    <span className={`chip !px-2 !py-0.5 font-mono text-[10px] ${c.visible === false ? '!text-amber-400' : '!text-emerald-400'}`}>
-                      {c.visible === false ? 'hidden' : 'public'}
-                    </span>
                     {c.file ? (
                       <a href={c.file} target="_blank" rel="noopener noreferrer" className="chip !px-2 !py-0.5 font-mono text-[10px] !text-emerald-400">
                         {c.kind === 'pdf' ? 'PDF ↗' : 'file ↗'}
@@ -282,15 +260,7 @@ export default function CertificatesPanel({ snap, applySnapshot }: PanelProps) {
                     ) : (
                       <span className="chip !px-2 !py-0.5 font-mono text-[10px] !text-amber-400">file pending</span>
                     )}
-                    <button
-                      type="button"
-                      onClick={() => void toggleVisibility(c)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-line/25 px-2 py-1 text-[10px] text-muted transition-colors hover:border-neon/40 hover:text-neon"
-                      aria-label={c.visible === false ? `Show ${c.title} on website` : `Hide ${c.title} from website`}
-                    >
-                      {c.visible === false ? <Eye className="h-3 w-3" aria-hidden /> : <EyeOff className="h-3 w-3" aria-hidden />}
-                      {c.visible === false ? 'Show' : 'Hide'}
-                    </button>
+
                   </div>
                 }
                 onEdit={() => startEditCert(c)}
