@@ -67,7 +67,8 @@ async function askOpenAI(prompt: string, parts: Array<Record<string, unknown>>) 
 
 function normalizeCertificateDate(value: unknown): string {
   if (typeof value !== 'string') return '';
-  const raw = value.trim();
+  // The certificate prints dates as DD-MM-YYYY; the HTML date input requires YYYY-MM-DD.
+  const raw = value.trim().replace(/[.,;]+$/, '').trim();
   if (!raw) return '';
   const iso = raw.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
   if (iso) {
@@ -79,7 +80,7 @@ function normalizeCertificateDate(value: unknown): string {
   }
   const numeric = raw.match(/^(\d{1,2})[/. -](\d{1,2})[/. -](\d{4})$/);
   if (numeric) {
-    // Indian certificate convention: DD/MM/YYYY.
+    // Read printed certificate dates in Indian format: DD-MM-YYYY (also accept DD/MM/YYYY).
     const [, day, month, year] = numeric;
     const date = new Date(Date.UTC(Number(year), Number(month) - 1, Number(day)));
     return date.getUTCFullYear() === Number(year) && date.getUTCMonth() === Number(month) - 1 && date.getUTCDate() === Number(day)
