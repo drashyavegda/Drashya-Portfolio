@@ -215,3 +215,9 @@ create policy "admin write uploads"
 --    "Add user" → set email + password (e.g. your Gmail). The site's /admin
 --    login uses Supabase Auth automatically once Supabase env vars are set.
 -- ----------------------------------------------------------------------------
+
+
+-- Certificate categories (safe to run on existing projects).
+alter table public.certificates add column if not exists category text not null default 'participation';
+alter table public.certificates drop constraint if exists certificates_category_check;
+alter table public.certificates add constraint certificates_category_check check (category in ('professional', 'technical', 'course', 'participation'));
