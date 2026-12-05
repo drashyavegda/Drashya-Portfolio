@@ -31,17 +31,21 @@ function CertificateCard({ c }: { c: Certificate }) {
             </span>
           </button>
         ) : (
-          <a
-            href={c.file}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="grid aspect-[16/10] w-full place-items-center bg-gradient-to-br from-neon/10 to-violet/10 transition-colors hover:from-neon/20"
-            aria-label={`Open PDF certificate: ${c.title}`}
-          >
-            <span className="rounded-xl border border-neon/30 bg-base/70 px-4 py-3 font-mono text-xs font-bold text-neon">
-              PDF
-            </span>
-          </a>
+          <div className="relative aspect-[16/10] w-full overflow-hidden bg-white">
+            <iframe
+              src={`${c.file}#toolbar=0&navpanes=0&scrollbar=0&view=FitH`}
+              title={`Certificate preview: ${c.title}`}
+              loading="lazy"
+              className="h-full w-full border-0"
+            />
+            <a
+              href={c.file}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Open full certificate: ${c.title}`}
+              className="absolute inset-0"
+            />
+          </div>
         )
       ) : (
         <div className="relative grid aspect-[16/10] w-full place-items-center bg-gradient-to-br from-neon/6 to-violet/6">
