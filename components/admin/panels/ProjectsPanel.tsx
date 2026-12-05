@@ -103,7 +103,9 @@ export default function ProjectsPanel({ snap, applySnapshot }: PanelProps) {
   const [editing, setEditing] = useState<Project | null>(null);
   const [creating, setCreating] = useState(false);
   const [form, setForm] = useState<Omit<Project, 'id'>>(EMPTY);
-  const [saving, setSaving] = useState(false);\n  const [importing, setImporting] = useState(false);\n  const [importGithubUrl, setImportGithubUrl] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [importing, setImporting] = useState(false);
+  const [importGithubUrl, setImportGithubUrl] = useState('');
   const [toDelete, setToDelete] = useState<Project | null>(null);
 
   const startCreate = () => {
