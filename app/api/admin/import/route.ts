@@ -158,7 +158,7 @@ export async function POST(req: Request) {
       : 'Analyse this real software project. Return JSON only with keys title, slug, category, description, technologies (string array), highlights (string array), caseStudy (object with problem, solution, process, challenges, results), githubUrl. Only report facts supported by supplied files. Do not invent results, metrics, features, libraries or deployment status. If a field is unsupported, use empty string or empty array. Keep caseStudy.results empty unless actual results are documented. Use a concise URL-safe slug.';
     const aiPrompt = prompt + (kind === 'certificate' ? '\n' + context : '');
     const result = process.env.GEMINI_API_KEY ? await askGemini(aiPrompt, parts) : await askOpenAI(aiPrompt, parts);
-    if (kind === 'project' && sourceUrl) result.githubUrl = sourceUrl;
+    if (kind === 'project') result.githubUrl = sourceUrl;
     return NextResponse.json({ ok: true, data: result });
   } catch (err) {
     console.error('Admin import error:', err);
