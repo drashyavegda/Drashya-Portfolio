@@ -114,6 +114,8 @@ export interface Certificate {
   kind: 'pdf' | 'image';
   /** Hidden certificates remain manageable in admin but are omitted from the public site. */
   visible?: boolean;
+  /** Display order in the public certificates section. */
+  order?: number;
 }
 
 export interface LearningTopic {
