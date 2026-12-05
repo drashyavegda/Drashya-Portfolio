@@ -120,7 +120,7 @@ export default function Certificates({
           </Reveal>
         ) : (
           <div className="mb-16 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {certificates.map((c, i) => (
+            {[...certificates].sort((a, b) => (a.order ?? certificates.indexOf(a)) - (b.order ?? certificates.indexOf(b))).map((c, i) => (
               <Reveal key={c.id} delay={Math.min(i * 0.06, 0.3)} className="h-full">
                 <CertificateCard c={c} />
               </Reveal>
