@@ -16,7 +16,7 @@ import {
   useToast,
 } from '../ui';
 import { AdminApiError, createItem, deleteItem, updateItem, uploadFile } from '@/lib/admin-api';
-import type { Certificate, LearningTopic } from '@/lib/types';
+import type { Certificate, CertificateCategory, LearningTopic } from '@/lib/types';
 import { formatDate } from '@/lib/utils';
 
 type Mode = 'list' | 'edit-cert' | 'new-cert' | 'edit-topic' | 'new-topic';
@@ -26,14 +26,14 @@ export default function CertificatesPanel({ snap, applySnapshot }: PanelProps) {
   const [mode, setMode] = useState<Mode>('list');
   const [certId, setCertId] = useState<string | null>(null);
   const [topicId, setTopicId] = useState<string | null>(null);
-  const [certForm, setCertForm] = useState<Omit<Certificate, 'id'>>({ title: '', org: '', date: null, file: null, kind: 'image', visible: true, order: 99 });
+  const [certForm, setCertForm] = useState<Omit<Certificate, 'id'>>({ title: '', org: '', date: null, file: null, kind: 'image', category: 'participation', visible: true, order: 99 });
   const [topicForm, setTopicForm] = useState<Omit<LearningTopic, 'id'>>({ title: '', note: '' });
   const [saving, setSaving] = useState(false);
   const [importing, setImporting] = useState(false);
   const [toDelete, setToDelete] = useState<{ type: 'cert' | 'topic'; id: string; title: string } | null>(null);
 
   const startNewCert = () => {
-    setCertForm({ title: '', org: '', date: null, file: null, kind: 'image', visible: true, order: snap.certificates.length });
+    setCertForm({ title: '', org: '', date: null, file: null, kind: 'image', category: 'participation', visible: true, order: snap.certificates.length });
     setCertId(null);
     setMode('new-cert');
   };
@@ -144,7 +144,7 @@ export default function CertificatesPanel({ snap, applySnapshot }: PanelProps) {
         <button type="button" onClick={() => setMode('list')} className="inline-flex items-center gap-2 font-mono text-xs text-muted hover:text-neon">
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden /> Back to certificates
         </button>
-        <AdminCard title={certId ? 'Edit participation certificate' : 'Add participation certificate'} description="Only upload genuine certificates (PDF, JPG or PNG).">
+        <AdminCard title={certId ? 'Edit certificate' : 'Add certificate'} description="Choose the correct category and upload a genuine certificate (PDF, JPG or PNG).">
           <div className="mb-5 rounded-xl border border-dashed border-neon/30 bg-neon/5 p-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
@@ -161,6 +161,7 @@ export default function CertificatesPanel({ snap, applySnapshot }: PanelProps) {
             <div className="sm:col-span-2">
               <TextField label="Title" value={certForm.title} onChange={(v) => setCertForm((f) => ({ ...f, title: v }))} required placeholder="e.g. Agentic AI — Participation Certificate" />
             </div>
+            <SelectField label="Certificate category" value={certForm.category ?? 'participation'} onChange={(v) => setCertForm((f) => ({ ...f, category: v as CertificateCategory }))} options={[{ value: 'professional', label: 'Professional Certification' }, { value: 'technical', label: 'Technical Certification' }, { value: 'course', label: 'Course Completion' }, { value: 'participation', label: 'Participation Certificate' }]} />
             <TextField label="Issuing organization" value={certForm.org} onChange={(v) => setCertForm((f) => ({ ...f, org: v }))} placeholder="Event organizer / platform" />
             <TextField label="Date" type="date" value={certForm.date ?? ''} onChange={(v) => setCertForm((f) => ({ ...f, date: v || null }))} />
             <TextField label="Display order" type="number" value={String((certForm.order ?? 0) + 1)} onChange={(v) => setCertForm((f) => ({ ...f, order: v === '' ? 0 : Math.max(0, Math.min(998, Number(v) - 1)) }))} hint="1 = first certificate, 2 = second, and so on." />
@@ -211,12 +212,12 @@ export default function CertificatesPanel({ snap, applySnapshot }: PanelProps) {
     <div className="space-y-6">
       <header>
         <h1 className="font-display text-2xl font-bold">Certificates Management</h1>
-        <p className="mt-1 text-sm text-muted">Participation certificates and active learning topics — kept clearly separate.</p>
+        <p className="mt-1 text-sm text-muted">Manage professional credentials, technical certifications, course completions and participation certificates.</p>
       </header>
 
       <AdminCard
-        title={`A · Participation Certificates (${snap.certificates.length})`}
-        description="Upload PDFs or images. Public site offers View + Download once a file exists."
+        title={`A · All Certificates & Credentials (${snap.certificates.length})`}
+        description="Organise credentials by category. Public site offers View + Download once a file exists."
         action={
           <button type="button" onClick={startNewCert} className="btn-primary !px-3.5 !py-2 text-xs">
             <Plus className="h-3.5 w-3.5" aria-hidden /> Add certificate
@@ -231,7 +232,7 @@ export default function CertificatesPanel({ snap, applySnapshot }: PanelProps) {
               <ItemRow
                 key={c.id}
                 title={c.title}
-                subtitle={`${c.org || 'org pending'}${c.date ? ` · ${formatDate(c.date)}` : ''}`}
+                subtitle={`${({ professional: 'Professional', technical: 'Technical', course: 'Course completion', participation: 'Participation' } as Record<string, string>)[c.category ?? 'participation']} · ${c.org || 'org pending'}${c.date ? ` · ${formatDate(c.date)}` : ''}`}
                 badges={
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="chip !px-2 !py-0.5 font-mono text-[10px]">#{index + 1}</span>
