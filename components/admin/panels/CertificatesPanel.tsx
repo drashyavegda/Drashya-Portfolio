@@ -93,8 +93,8 @@ export default function CertificatesPanel({ snap, applySnapshot }: PanelProps) {
     try {
       const currentOrder = current.order ?? index;
       const targetOrder = target.order ?? targetIndex;
-      await updateItem('certificates', current.id, { order: targetOrder });
-      const snapshot = await updateItem('certificates', target.id, { order: currentOrder });
+      await updateItem('certificates', current.id, { ...current, order: targetOrder });
+      const snapshot = await updateItem('certificates', target.id, { ...target, order: currentOrder });
       applySnapshot(snapshot);
       toast('success', 'Certificate order updated.');
     } catch (err) {
