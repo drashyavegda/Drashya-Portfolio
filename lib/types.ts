@@ -112,6 +112,8 @@ export interface Certificate {
   date: string | null;
   file: string | null;
   kind: 'pdf' | 'image';
+  /** Hidden certificates remain manageable in admin but are omitted from the public site. */
+  visible?: boolean;
 }
 
 export interface LearningTopic {
