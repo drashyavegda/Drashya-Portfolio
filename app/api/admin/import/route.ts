@@ -38,6 +38,33 @@ async function askGemini(prompt: string, parts: Array<Record<string, unknown>>) 
   return jsonFromText(text);
 }
 
+async function askOpenAI(prompt: string, parts: Array<Record<string, unknown>>) {
+  const key = process.env.OPENAI_API_KEY;
+  if (!key) throw new Error('Configure GEMINI_API_KEY or OPENAI_API_KEY in Vercel environment variables to enable AI import.');
+  const content: Array<Record<string, unknown>> = [{ type: 'text', text: prompt }];
+  for (const part of parts) {
+    if (typeof part.text === 'string') content.push({ type: 'text', text: part.text });
+    else if (part.inlineData && typeof part.inlineData === 'object') {
+      const inline = part.inlineData as { mimeType?: string; data?: string };
+      if (inline.mimeType === 'application/pdf') throw new Error('PDF certificate reading requires GEMINI_API_KEY. Image certificates and project imports can use OpenAI.');
+      content.push({ type: 'image_url', image_url: { url: `data:${inline.mimeType};base64,${inline.data}` } });
+    }
+  }
+  const response = await fetch('https://api.openai.com/v1/chat/completions', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: process.env.OPENAI_MODEL || 'gpt-4o-mini',
+      temperature: 0.2,
+      response_format: { type: 'json_object' },
+      messages: [{ role: 'user', content }],
+    }),
+  });
+  if (!response.ok) throw new Error(`OpenAI import failed (${response.status}).`);
+  const data = await response.json() as { choices?: Array<{ message?: { content?: string } }> };
+  return jsonFromText(data.choices?.[0]?.message?.content || '');
+}
+
 function zipText(buffer: Buffer): string {
   const chunks: string[] = [];
   let offset = 0;
