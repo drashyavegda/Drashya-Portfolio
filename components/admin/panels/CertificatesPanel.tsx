@@ -72,6 +72,7 @@ export default function CertificatesPanel({ snap, applySnapshot }: PanelProps) {
         org: extracted.org || f.org,
         date: extracted.date || f.date,
         file: fileUrl,
+        visible: false,
         kind: file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf') ? 'pdf' : 'image',
       }));
       toast('success', 'Certificate details extracted. Review them before saving.');
