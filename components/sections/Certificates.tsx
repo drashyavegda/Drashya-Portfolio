@@ -57,6 +57,9 @@ function CertificateCard({ c }: { c: Certificate }) {
       )}
 
       <div className="flex flex-1 flex-col p-5">
+        <span className="mb-2 inline-flex w-fit rounded-full border border-neon/25 bg-neon/5 px-2.5 py-1 font-mono text-[9px] uppercase tracking-wider text-neon">
+          {({ professional: "Professional certification", technical: "Technical certification", course: "Course completion", participation: "Participation certificate" } as Record<string, string>)[c.category ?? "participation"]}
+        </span>
         <h4 className="font-display text-sm font-semibold leading-snug">{c.title}</h4>
         {(c.org || c.date) && (
           <p className="mt-1.5 text-xs text-soft">
