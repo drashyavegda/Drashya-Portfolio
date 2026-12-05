@@ -105,6 +105,8 @@ export interface Hackathon {
   notes: string;
 }
 
+export type CertificateCategory = 'professional' | 'technical' | 'course' | 'participation';
+
 export interface Certificate {
   id: string;
   title: string;
@@ -112,6 +114,8 @@ export interface Certificate {
   date: string | null;
   file: string | null;
   kind: 'pdf' | 'image';
+  /** Optional for backwards compatibility; older records default to participation. */
+  category?: CertificateCategory;
   /** Hidden certificates remain manageable in admin but are omitted from the public site. */
   visible?: boolean;
   /** Display order in the public certificates section. */
