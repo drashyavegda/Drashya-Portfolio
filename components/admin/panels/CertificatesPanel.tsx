@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { ArrowLeft, ChevronDown, ChevronUp, Plus, Sparkles, Loader2 } from 'lucide-react';
+import { ArrowLeft, Plus, Sparkles, Loader2 } from 'lucide-react';
 import type { PanelProps } from '../AdminDashboard';
 import {
   AdminCard,
@@ -85,23 +85,6 @@ export default function CertificatesPanel({ snap, applySnapshot }: PanelProps) {
 
   const sortedCertificates = [...snap.certificates].sort((a, b) => (a.order ?? snap.certificates.indexOf(a)) - (b.order ?? snap.certificates.indexOf(b)));
 
-  const moveCertificate = async (index: number, direction: -1 | 1) => {
-    const targetIndex = index + direction;
-    if (targetIndex < 0 || targetIndex >= sortedCertificates.length) return;
-    const current = sortedCertificates[index];
-    const target = sortedCertificates[targetIndex];
-    try {
-      const currentOrder = current.order ?? index;
-      const targetOrder = target.order ?? targetIndex;
-      await updateItem('certificates', current.id, { ...current, order: targetOrder });
-      const snapshot = await updateItem('certificates', target.id, { ...target, order: currentOrder });
-      applySnapshot(snapshot);
-      toast('success', 'Certificate order updated.');
-    } catch (err) {
-      toast('error', err instanceof AdminApiError ? err.message : 'Could not reorder certificates.');
-    }
-  };
-
   const saveCert = async () => {
     if (!certForm.title.trim()) {
       toast('error', 'Certificate title is required.');
@@ -180,6 +163,7 @@ export default function CertificatesPanel({ snap, applySnapshot }: PanelProps) {
             </div>
             <TextField label="Issuing organization" value={certForm.org} onChange={(v) => setCertForm((f) => ({ ...f, org: v }))} placeholder="Event organizer / platform" />
             <TextField label="Date" type="date" value={certForm.date ?? ''} onChange={(v) => setCertForm((f) => ({ ...f, date: v || null }))} />
+            <TextField label="Display order" type="number" value={String((certForm.order ?? 0) + 1)} onChange={(v) => setCertForm((f) => ({ ...f, order: v === '' ? 0 : Math.max(0, Math.min(998, Number(v) - 1)) }))} hint="1 = first certificate, 2 = second, and so on." />
             <SelectField
               label="File type"
               value={certForm.kind}
@@ -251,8 +235,6 @@ export default function CertificatesPanel({ snap, applySnapshot }: PanelProps) {
                 badges={
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="chip !px-2 !py-0.5 font-mono text-[10px]">#{index + 1}</span>
-                    <button type="button" onClick={() => void moveCertificate(index, -1)} disabled={index === 0} aria-label={`Move ${c.title} up`} className="rounded-lg border border-line/25 p-1 text-muted hover:text-neon disabled:opacity-30"><ChevronUp className="h-3 w-3" /></button>
-                    <button type="button" onClick={() => void moveCertificate(index, 1)} disabled={index === sortedCertificates.length - 1} aria-label={`Move ${c.title} down`} className="rounded-lg border border-line/25 p-1 text-muted hover:text-neon disabled:opacity-30"><ChevronDown className="h-3 w-3" /></button>
                     {c.file ? (
                       <a href={c.file} target="_blank" rel="noopener noreferrer" className="chip !px-2 !py-0.5 font-mono text-[10px] !text-emerald-400">
                         {c.kind === 'pdf' ? 'PDF ↗' : 'file ↗'}
