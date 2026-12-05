@@ -18,7 +18,7 @@ import {
 } from '../ui';
 import { AdminApiError, createItem, deleteItem, updateItem, uploadFile } from '@/lib/admin-api';
 import type { Project } from '@/lib/types';
-import { Loader2, X } from 'lucide-react';
+import { Loader2, X, Sparkles } from 'lucide-react';
 
 const EMPTY: Omit<Project, 'id'> = {
   slug: '',
@@ -103,7 +103,7 @@ export default function ProjectsPanel({ snap, applySnapshot }: PanelProps) {
   const [editing, setEditing] = useState<Project | null>(null);
   const [creating, setCreating] = useState(false);
   const [form, setForm] = useState<Omit<Project, 'id'>>(EMPTY);
-  const [saving, setSaving] = useState(false);
+  const [saving, setSaving] = useState(false);\n  const [importing, setImporting] = useState(false);\n  const [importGithubUrl, setImportGithubUrl] = useState('');
   const [toDelete, setToDelete] = useState<Project | null>(null);
 
   const startCreate = () => {
@@ -117,6 +117,41 @@ export default function ProjectsPanel({ snap, applySnapshot }: PanelProps) {
     setForm(rest);
     setEditing(p);
     setCreating(false);
+  };
+
+  const importProject = async (file?: File) => {
+    if (!file && !importGithubUrl.trim()) {
+      toast('error', 'Choose a ZIP file or enter a GitHub repository URL.');
+      return;
+    }
+    setImporting(true);
+    try {
+      const data = new FormData();
+      data.append('kind', 'project');
+      if (file) data.append('file', file);
+      if (!file) data.append('githubUrl', importGithubUrl.trim());
+      const response = await fetch('/api/admin/import', { method: 'POST', body: data });
+      const result = await response.json();
+      if (!response.ok || !result.ok) throw new Error(result.error || 'Project analysis failed.');
+      const extracted = result.data as Partial<Omit<Project, 'id'>>;
+      setForm((current) => ({
+        ...current,
+        ...extracted,
+        slug: extracted.slug || current.slug || (extracted.title || current.title).toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
+        title: extracted.title || current.title,
+        category: extracted.category || current.category,
+        description: extracted.description || current.description,
+        technologies: extracted.technologies || current.technologies,
+        highlights: extracted.highlights || current.highlights,
+        githubUrl: extracted.githubUrl || current.githubUrl,
+        caseStudy: { ...current.caseStudy, ...(extracted.caseStudy || {}) },
+      }));
+      toast('success', 'Project details extracted. Review every field before saving.');
+    } catch (err) {
+      toast('error', err instanceof Error ? err.message : 'Project import failed.');
+    } finally {
+      setImporting(false);
+    }
   };
 
   const save = async () => {
@@ -172,6 +207,25 @@ export default function ProjectsPanel({ snap, applySnapshot }: PanelProps) {
         </button>
 
         <AdminCard title={editing ? `Edit — ${editing.title.split('–')[0].trim()}` : 'New project'}>
+          <div className="mb-5 rounded-xl border border-dashed border-neon/30 bg-neon/5 p-4">
+            <p className="flex items-center gap-2 text-sm font-semibold"><Sparkles className="h-4 w-4 text-neon" /> AI project import</p>
+            <p className="mt-1 text-xs text-muted">Analyse a project ZIP or GitHub repository and auto-fill the form. Only details supported by the files are generated.</p>
+            <div className="mt-3 grid gap-3 sm:grid-cols-[1fr_auto]">
+              <TextField label="GitHub repository URL" value={importGithubUrl} onChange={setImportGithubUrl} placeholder="https://github.com/owner/repository" />
+              <div className="flex items-end">
+                <button type="button" disabled={importing} onClick={() => void importProject()} className="btn-ghost w-full !px-3 !py-2 text-xs disabled:opacity-50">
+                  {importing ? <Loader2 className="mr-2 inline h-3.5 w-3.5 animate-spin" /> : <Sparkles className="mr-2 inline h-3.5 w-3.5" />} Analyse URL
+                </button>
+              </div>
+            </div>
+            <div className="mt-3 flex flex-wrap items-center gap-3">
+              <label className="btn-ghost cursor-pointer !px-3 !py-2 text-xs">
+                {importing ? 'Analysing…' : 'Upload project ZIP'}
+                <input type="file" className="sr-only" accept=".zip,application/zip" disabled={importing} onChange={(e) => { const file = e.target.files?.[0]; if (file) void importProject(file); e.currentTarget.value = ''; }} />
+              </label>
+              <span className="text-[11px] text-muted">Maximum 20 MB · Review before saving</span>
+            </div>
+          </div>
           <div className="grid gap-5 sm:grid-cols-2">
             <div className="sm:col-span-2">
               <TextField label="Full title" value={form.title} onChange={(v) => setForm((f) => ({ ...f, title: v }))} required placeholder="WasteFlow AI – AI-Powered …" />
