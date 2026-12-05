@@ -59,7 +59,7 @@ export default async function HomePage() {
       <Workspace />
       <GitHubSection username={githubUsername} profileUrl={githubUrl || `https://github.com/${githubUsername}`} />
       <Experience hackathons={snap.hackathons} />
-      <Certificates certificates={snap.certificates.filter((certificate) => certificate.visible !== false)} learning={snap.learning} />
+      <Certificates certificates={snap.certificates} learning={snap.learning} />
       <Terminal data={terminalData} />
       <BlogPreview posts={snap.posts} />
       <Testimonials testimonials={snap.testimonials} />
