@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { ArrowLeft, Eye, EyeOff, Plus } from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff, Plus, Sparkles, Loader2 } from 'lucide-react';
 import type { PanelProps } from '../AdminDashboard';
 import {
   AdminCard,
@@ -15,7 +15,7 @@ import {
   TextAreaField,
   useToast,
 } from '../ui';
-import { AdminApiError, createItem, deleteItem, updateItem } from '@/lib/admin-api';
+import { AdminApiError, createItem, deleteItem, updateItem, uploadFile } from '@/lib/admin-api';
 import type { Certificate, LearningTopic } from '@/lib/types';
 import { formatDate } from '@/lib/utils';
 
@@ -28,7 +28,7 @@ export default function CertificatesPanel({ snap, applySnapshot }: PanelProps) {
   const [topicId, setTopicId] = useState<string | null>(null);
   const [certForm, setCertForm] = useState<Omit<Certificate, 'id'>>({ title: '', org: '', date: null, file: null, kind: 'image', visible: true });
   const [topicForm, setTopicForm] = useState<Omit<LearningTopic, 'id'>>({ title: '', note: '' });
-  const [saving, setSaving] = useState(false);
+  const [saving, setSaving] = useState(false);\n  const [importing, setImporting] = useState(false);
   const [toDelete, setToDelete] = useState<{ type: 'cert' | 'topic'; id: string; title: string } | null>(null);
 
   const startNewCert = () => {
@@ -52,6 +52,33 @@ export default function CertificatesPanel({ snap, applySnapshot }: PanelProps) {
     setTopicForm(rest);
     setTopicId(id);
     setMode('edit-topic');
+  };
+
+  const importCertificate = async (file: File) => {
+    setImporting(true);
+    try {
+      const data = new FormData();
+      data.append('kind', 'certificate');
+      data.append('file', file);
+      const response = await fetch('/api/admin/import', { method: 'POST', body: data });
+      const result = await response.json();
+      if (!response.ok || !result.ok) throw new Error(result.error || 'Certificate analysis failed.');
+      const extracted = result.data as { title?: string; org?: string; date?: string };
+      const fileUrl = await uploadFile(file, 'certificates');
+      setCertForm((f) => ({
+        ...f,
+        title: extracted.title || f.title,
+        org: extracted.org || f.org,
+        date: extracted.date || f.date,
+        file: fileUrl,
+        kind: file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf') ? 'pdf' : 'image',
+      }));
+      toast('success', 'Certificate details extracted. Review them before saving.');
+    } catch (err) {
+      toast('error', err instanceof Error ? err.message : 'Certificate import failed.');
+    } finally {
+      setImporting(false);
+    }
   };
 
   const saveCert = async () => {
@@ -123,6 +150,18 @@ export default function CertificatesPanel({ snap, applySnapshot }: PanelProps) {
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden /> Back to certificates
         </button>
         <AdminCard title={certId ? 'Edit participation certificate' : 'Add participation certificate'} description="Only upload genuine certificates (PDF, JPG or PNG).">
+          <div className="mb-5 rounded-xl border border-dashed border-neon/30 bg-neon/5 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p className="flex items-center gap-2 text-sm font-semibold"><Sparkles className="h-4 w-4 text-neon" /> AI certificate import</p>
+                <p className="mt-1 text-xs text-muted">Upload a PDF or image. AI extracts the title, issuer and date, then uploads the original file.</p>
+              </div>
+              <label className="btn-ghost !px-3 !py-2 text-xs cursor-pointer">
+                {importing ? <><Loader2 className="mr-2 inline h-3.5 w-3.5 animate-spin" /> Analysing…</> : 'Choose certificate'}
+                <input type="file" className="sr-only" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp" disabled={importing} onChange={(e) => { const file = e.target.files?.[0]; if (file) void importCertificate(file); e.currentTarget.value = ''; }} />
+              </label>
+            </div>
+          </div>
           <div className="grid gap-5 sm:grid-cols-2">
             <div className="sm:col-span-2">
               <TextField label="Title" value={certForm.title} onChange={(v) => setCertForm((f) => ({ ...f, title: v }))} required placeholder="e.g. Agentic AI — Participation Certificate" />
