@@ -65,6 +65,32 @@ async function askOpenAI(prompt: string, parts: Array<Record<string, unknown>>) 
   return jsonFromText(data.choices?.[0]?.message?.content || '');
 }
 
+function normalizeCertificateDate(value: unknown): string {
+  if (typeof value !== 'string') return '';
+  const raw = value.trim();
+  if (!raw) return '';
+  const iso = raw.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  if (iso) {
+    const [, y, m, d] = iso;
+    const date = new Date(Date.UTC(Number(y), Number(m) - 1, Number(d)));
+    return date.getUTCFullYear() === Number(y) && date.getUTCMonth() === Number(m) - 1 && date.getUTCDate() === Number(d)
+      ? `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`
+      : '';
+  }
+  const numeric = raw.match(/^(\d{1,2})[/. -](\d{1,2})[/. -](\d{4})$/);
+  if (numeric) {
+    // Indian certificate convention: DD/MM/YYYY.
+    const [, day, month, year] = numeric;
+    const date = new Date(Date.UTC(Number(year), Number(month) - 1, Number(day)));
+    return date.getUTCFullYear() === Number(year) && date.getUTCMonth() === Number(month) - 1 && date.getUTCDate() === Number(day)
+      ? `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`
+      : '';
+  }
+  const parsed = Date.parse(raw);
+  if (!Number.isNaN(parsed)) return new Date(parsed).toISOString().slice(0, 10);
+  return '';
+}
+
 function zipText(buffer: Buffer): string {
   const chunks: string[] = [];
   let offset = 0;
@@ -154,10 +180,15 @@ export async function POST(req: Request) {
     }
 
     const prompt = kind === 'certificate'
-      ? 'Read this genuine certificate and return JSON only with keys title, org, date. date must be YYYY-MM-DD or empty string. Do not guess missing values; use empty strings. title should be a concise exact certificate/achievement title. org is the issuing organization.'
+      ? 'Carefully inspect the ENTIRE certificate image/PDF, including headers, logos, event branding, body text, signatures and footer. Return JSON only with keys title, org, date. IMPORTANT: title must be the actual hackathon, event, competition or program name printed on the certificate (for example, the event name), NOT the generic document heading such as "Participation Certificate", "Certificate of Participation" or "Certificate of Appreciation". Look for the event name even if it appears in a logo, subtitle or sentence. If no event/hackathon name is present, use the specific achievement or program name that is visibly stated; never use a generic certificate heading as the title. org must be the issuing organizer/institution, not the participant name. date must be the certificate issue/participation/event date visibly printed on the document, normalized strictly to YYYY-MM-DD. Read date text carefully wherever it appears, including near signatures or at the bottom. For dates written as DD/MM/YYYY or DD-MM-YYYY, interpret them as DD/MM/YYYY (Indian date format). If several dates appear, prefer the event/participation date or certificate issue date; never use a birth date or unrelated date. Do not guess or invent missing information: use an empty string only if the field truly is not visible/readable.'
       : 'Analyse this real software project. Return JSON only with keys title, slug, category, description, technologies (string array), highlights (string array), caseStudy (object with problem, solution, process, challenges, results), githubUrl. Only report facts supported by supplied files. Do not invent results, metrics, features, libraries or deployment status. If a field is unsupported, use empty string or empty array. Keep caseStudy.results empty unless actual results are documented. Use a concise URL-safe slug.';
     const aiPrompt = prompt + (kind === 'certificate' ? '\n' + context : '');
     const result = process.env.GEMINI_API_KEY ? await askGemini(aiPrompt, parts) : await askOpenAI(aiPrompt, parts);
+    if (kind === 'certificate') {
+      result.title = typeof result.title === 'string' ? result.title.trim() : '';
+      result.org = typeof result.org === 'string' ? result.org.trim() : '';
+      result.date = normalizeCertificateDate(result.date);
+    }
     if (kind === 'project') result.githubUrl = sourceUrl;
     return NextResponse.json({ ok: true, data: result });
   } catch (err) {
