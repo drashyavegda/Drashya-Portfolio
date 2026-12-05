@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { ArrowLeft, Plus } from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff, Plus } from 'lucide-react';
 import type { PanelProps } from '../AdminDashboard';
 import {
   AdminCard,
@@ -26,13 +26,13 @@ export default function CertificatesPanel({ snap, applySnapshot }: PanelProps) {
   const [mode, setMode] = useState<Mode>('list');
   const [certId, setCertId] = useState<string | null>(null);
   const [topicId, setTopicId] = useState<string | null>(null);
-  const [certForm, setCertForm] = useState<Omit<Certificate, 'id'>>({ title: '', org: '', date: null, file: null, kind: 'image' });
+  const [certForm, setCertForm] = useState<Omit<Certificate, 'id'>>({ title: '', org: '', date: null, file: null, kind: 'image', visible: true });
   const [topicForm, setTopicForm] = useState<Omit<LearningTopic, 'id'>>({ title: '', note: '' });
   const [saving, setSaving] = useState(false);
   const [toDelete, setToDelete] = useState<{ type: 'cert' | 'topic'; id: string; title: string } | null>(null);
 
   const startNewCert = () => {
-    setCertForm({ title: '', org: '', date: null, file: null, kind: 'image' });
+    setCertForm({ title: '', org: '', date: null, file: null, kind: 'image', visible: true });
     setCertId(null);
     setMode('new-cert');
   };
@@ -71,6 +71,16 @@ export default function CertificatesPanel({ snap, applySnapshot }: PanelProps) {
       toast('error', err instanceof AdminApiError ? err.message : 'Failed to save certificate.');
     } finally {
       setSaving(false);
+    }
+  };
+
+  const toggleVisibility = async (certificate: Certificate) => {
+    try {
+      const snapshot = await updateItem('certificates', certificate.id, { visible: certificate.visible === false });
+      applySnapshot(snapshot);
+      toast('success', certificate.visible === false ? 'Certificate is now visible on the website.' : 'Certificate hidden from the website.');
+    } catch (err) {
+      toast('error', err instanceof AdminApiError ? err.message : 'Could not update certificate visibility.');
     }
   };
 
@@ -188,13 +198,27 @@ export default function CertificatesPanel({ snap, applySnapshot }: PanelProps) {
                 title={c.title}
                 subtitle={`${c.org || 'org pending'}${c.date ? ` · ${formatDate(c.date)}` : ''}`}
                 badges={
-                  c.file ? (
-                    <a href={c.file} target="_blank" rel="noopener noreferrer" className="chip !px-2 !py-0.5 font-mono text-[10px] !text-emerald-400">
-                      {c.kind === 'pdf' ? 'PDF ↗' : 'file ↗'}
-                    </a>
-                  ) : (
-                    <span className="chip !px-2 !py-0.5 font-mono text-[10px] !text-amber-400">file pending</span>
-                  )
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className={`chip !px-2 !py-0.5 font-mono text-[10px] ${c.visible === false ? '!text-amber-400' : '!text-emerald-400'}`}>
+                      {c.visible === false ? 'hidden' : 'public'}
+                    </span>
+                    {c.file ? (
+                      <a href={c.file} target="_blank" rel="noopener noreferrer" className="chip !px-2 !py-0.5 font-mono text-[10px] !text-emerald-400">
+                        {c.kind === 'pdf' ? 'PDF ↗' : 'file ↗'}
+                      </a>
+                    ) : (
+                      <span className="chip !px-2 !py-0.5 font-mono text-[10px] !text-amber-400">file pending</span>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => void toggleVisibility(c)}
+                      className="inline-flex items-center gap-1 rounded-lg border border-line/25 px-2 py-1 text-[10px] text-muted transition-colors hover:border-neon/40 hover:text-neon"
+                      aria-label={c.visible === false ? `Show ${c.title} on website` : `Hide ${c.title} from website`}
+                    >
+                      {c.visible === false ? <Eye className="h-3 w-3" aria-hidden /> : <EyeOff className="h-3 w-3" aria-hidden />}
+                      {c.visible === false ? 'Show' : 'Hide'}
+                    </button>
+                  </div>
                 }
                 onEdit={() => startEditCert(c)}
                 onDelete={() => setToDelete({ type: 'cert', id: c.id, title: c.title })}
