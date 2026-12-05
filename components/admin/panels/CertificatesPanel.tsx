@@ -28,7 +28,8 @@ export default function CertificatesPanel({ snap, applySnapshot }: PanelProps) {
   const [topicId, setTopicId] = useState<string | null>(null);
   const [certForm, setCertForm] = useState<Omit<Certificate, 'id'>>({ title: '', org: '', date: null, file: null, kind: 'image', visible: true });
   const [topicForm, setTopicForm] = useState<Omit<LearningTopic, 'id'>>({ title: '', note: '' });
-  const [saving, setSaving] = useState(false);\n  const [importing, setImporting] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [importing, setImporting] = useState(false);
   const [toDelete, setToDelete] = useState<{ type: 'cert' | 'topic'; id: string; title: string } | null>(null);
 
   const startNewCert = () => {
