@@ -6,7 +6,7 @@ import Reveal from '@/components/ui/Reveal';
 import SectionHeading from '@/components/ui/SectionHeading';
 import SafeImage from '@/components/ui/SafeImage';
 import Lightbox from '@/components/ui/Lightbox';
-import type { Certificate, LearningTopic } from '@/lib/types';
+import type { Certificate, CertificateCategory, LearningTopic } from '@/lib/types';
 import { formatDate } from '@/lib/utils';
 
 function CertificateCard({ c }: { c: Certificate }) {
@@ -106,30 +106,43 @@ export default function Certificates({
         <SectionHeading
           eyebrow="Certificates & Learning"
           title="Verified proof, honest progress"
-          subtitle="Participation certificates with real files, plus the topics currently being learned — clearly separated."
+          subtitle="Professional credentials, technical certifications, course completions and participation — alongside learning in progress."
         />
 
-        {/* A. Participation certificates */}
-        <Reveal className="mb-6 flex items-center gap-3">
-          <FileBadge className="h-4 w-4 text-neon" aria-hidden />
-          <h3 className="font-display text-lg font-semibold">Participation Certificates</h3>
-          <span className="h-px flex-1 bg-gradient-to-r from-line/30 to-transparent" aria-hidden />
-        </Reveal>
-
-        {certificates.length === 0 ? (
+        {/* A. Certificates grouped by credential type. Legacy records default to participation. */}
+        {([
+          ['professional', 'Professional Certifications'],
+          ['technical', 'Technical Certifications'],
+          ['course', 'Course Completion'],
+          ['participation', 'Participation Certificates'],
+        ] as [CertificateCategory, string][]).map(([category, label]) => {
+          const items = [...certificates]
+            .filter((c) => (c.category ?? 'participation') === category)
+            .sort((a, b) => (a.order ?? certificates.indexOf(a)) - (b.order ?? certificates.indexOf(b)));
+          if (items.length === 0) return null;
+          return (
+            <div key={category} className="mb-14">
+              <Reveal className="mb-6 flex items-center gap-3">
+                <FileBadge className="h-4 w-4 text-neon" aria-hidden />
+                <h3 className="font-display text-lg font-semibold">{label}</h3>
+                <span className="h-px flex-1 bg-gradient-to-r from-line/30 to-transparent" aria-hidden />
+              </Reveal>
+              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                {items.map((c, i) => (
+                  <Reveal key={c.id} delay={Math.min(i * 0.06, 0.3)} className="h-full">
+                    <CertificateCard c={c} />
+                  </Reveal>
+                ))}
+              </div>
+            </div>
+          );
+        })}
+        {certificates.length === 0 && (
           <Reveal>
             <p className="glass-card mb-16 p-8 text-center text-sm text-muted">
               No certificate files uploaded yet. Genuine certificates (PDF / JPG / PNG) can be added from the Admin Dashboard.
             </p>
           </Reveal>
-        ) : (
-          <div className="mb-16 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {[...certificates].sort((a, b) => (a.order ?? certificates.indexOf(a)) - (b.order ?? certificates.indexOf(b))).map((c, i) => (
-              <Reveal key={c.id} delay={Math.min(i * 0.06, 0.3)} className="h-full">
-                <CertificateCard c={c} />
-              </Reveal>
-            ))}
-          </div>
         )}
 
         {/* B. Learning topics */}
