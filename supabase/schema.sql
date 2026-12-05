@@ -69,9 +69,13 @@ create table if not exists public.certificates (
   date text,
   file text,
   kind text not null default 'image' check (kind in ('pdf','image')),
+  visible boolean not null default true,
   position int not null default 0,
   created_at timestamptz not null default now()
 );
+
+-- Existing databases: safely add visibility without changing current certificates.
+alter table public.certificates add column if not exists visible boolean not null default true;
 
 create table if not exists public.learning_topics (
   id text primary key,
