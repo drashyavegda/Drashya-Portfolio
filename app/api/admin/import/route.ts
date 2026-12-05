@@ -156,7 +156,8 @@ export async function POST(req: Request) {
     const prompt = kind === 'certificate'
       ? 'Read this genuine certificate and return JSON only with keys title, org, date. date must be YYYY-MM-DD or empty string. Do not guess missing values; use empty strings. title should be a concise exact certificate/achievement title. org is the issuing organization.'
       : 'Analyse this real software project. Return JSON only with keys title, slug, category, description, technologies (string array), highlights (string array), caseStudy (object with problem, solution, process, challenges, results), githubUrl. Only report facts supported by supplied files. Do not invent results, metrics, features, libraries or deployment status. If a field is unsupported, use empty string or empty array. Keep caseStudy.results empty unless actual results are documented. Use a concise URL-safe slug.';
-    const result = await askGemini(prompt + '\n\n' + context.slice(0, 55000), parts);
+    const aiPrompt = prompt + (kind === 'certificate' ? '\n' + context : '');
+    const result = process.env.GEMINI_API_KEY ? await askGemini(aiPrompt, parts) : await askOpenAI(aiPrompt, parts);
     if (kind === 'project' && sourceUrl) result.githubUrl = sourceUrl;
     return NextResponse.json({ ok: true, data: result });
   } catch (err) {
