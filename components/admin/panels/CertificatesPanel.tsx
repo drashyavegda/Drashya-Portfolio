@@ -76,7 +76,7 @@ export default function CertificatesPanel({ snap, applySnapshot }: PanelProps) {
 
   const toggleVisibility = async (certificate: Certificate) => {
     try {
-      const snapshot = await updateItem('certificates', certificate.id, { visible: certificate.visible === false });
+      const snapshot = await updateItem('certificates', certificate.id, { ...certificate, visible: certificate.visible === false });
       applySnapshot(snapshot);
       toast('success', certificate.visible === false ? 'Certificate is now visible on the website.' : 'Certificate hidden from the website.');
     } catch (err) {
