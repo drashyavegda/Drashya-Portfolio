@@ -127,6 +127,7 @@ export function validateEntity(
           date: strOrNull(input.date, 20),
           file: strOrNull(input.file, 500),
           kind: input.kind === 'pdf' ? 'pdf' : 'image',
+          order: Number.isFinite(Number(input.order)) ? Math.max(0, Math.min(999, Number(input.order))) : 99,
         },
       };
     }
