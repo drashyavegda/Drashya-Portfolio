@@ -138,6 +138,15 @@ export default function CertificatesPanel({ snap, applySnapshot }: PanelProps) {
                 { value: 'pdf', label: 'PDF document' },
               ]}
             />
+            <SelectField
+              label="Visibility"
+              value={certForm.visible === false ? 'private' : 'public'}
+              onChange={(v) => setCertForm((f) => ({ ...f, visible: v === 'public' }))}
+              options={[
+                { value: 'public', label: 'Public — visible to visitors' },
+                { value: 'private', label: 'Private — admin only' },
+              ]}
+            />
             <div className="sm:col-span-2">
               <FileUploadField
                 label="Certificate file"
