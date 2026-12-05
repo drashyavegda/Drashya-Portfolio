@@ -150,7 +150,7 @@ const ENTITY_META: Record<EntityKey, EntityMeta> = {
     prefix: 'hk',
     defaults: { name: '', date: null, project: null, technologies: [], status: 'participated', certificateFile: null, certificateLink: null, notes: '' },
   },
-  certificates: { prefix: 'ct', defaults: { title: '', org: '', date: null, file: null, kind: 'image' } },
+  certificates: { prefix: 'ct', defaults: { title: '', org: '', date: null, file: null, kind: 'image', visible: true } },
   learning: { prefix: 'lt', defaults: { title: '', note: '' } },
   posts: {
     prefix: 'post',
