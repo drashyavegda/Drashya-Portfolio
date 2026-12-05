@@ -68,8 +68,8 @@ const ENTITIES: Record<EntityKey, EntityConfig> = {
   certificates: {
     table: 'certificates',
     prefix: 'ct',
-    toRow: (i) => ({ title: i.title ?? '', org: i.org ?? '', date: i.date ?? null, file: i.file ?? null, kind: i.kind ?? 'image', visible: i.visible !== false }),
-    fromRow: (r) => ({ id: r.id, title: r.title, org: r.org, date: r.date ?? null, file: r.file ?? null, kind: r.kind ?? 'image', visible: r.visible !== false }),
+    toRow: (i) => ({ title: i.title ?? '', org: i.org ?? '', date: i.date ?? null, file: i.file ?? null, kind: i.kind ?? 'image', visible: i.visible !== false, position: Number(i.order ?? 99) }),
+    fromRow: (r) => ({ id: r.id, title: r.title, org: r.org, date: r.date ?? null, file: r.file ?? null, kind: r.kind ?? 'image', visible: r.visible !== false, order: Number(r.position ?? 99) }),
   },
   learning: {
     table: 'learning_topics',
