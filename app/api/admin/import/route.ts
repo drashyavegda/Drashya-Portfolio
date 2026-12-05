@@ -20,7 +20,7 @@ function jsonFromText(text: string): Record<string, unknown> {
 async function askGemini(prompt: string, parts: Array<Record<string, unknown>>) {
   const key = process.env.GEMINI_API_KEY;
   if (!key) throw new Error('AI import needs GEMINI_API_KEY configured in Vercel environment variables.');
-  const model = process.env.GEMINI_MODEL || 'gemini-1.5-flash';
+  const model = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
   const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
