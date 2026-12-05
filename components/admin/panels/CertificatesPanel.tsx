@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { ArrowLeft, Eye, EyeOff, Plus, Sparkles, Loader2 } from 'lucide-react';
+import { ArrowLeft, ChevronDown, ChevronUp, Eye, EyeOff, Plus, Sparkles, Loader2 } from 'lucide-react';
 import type { PanelProps } from '../AdminDashboard';
 import {
   AdminCard,
@@ -26,14 +26,14 @@ export default function CertificatesPanel({ snap, applySnapshot }: PanelProps) {
   const [mode, setMode] = useState<Mode>('list');
   const [certId, setCertId] = useState<string | null>(null);
   const [topicId, setTopicId] = useState<string | null>(null);
-  const [certForm, setCertForm] = useState<Omit<Certificate, 'id'>>({ title: '', org: '', date: null, file: null, kind: 'image', visible: true });
+  const [certForm, setCertForm] = useState<Omit<Certificate, 'id'>>({ title: '', org: '', date: null, file: null, kind: 'image', visible: true, order: 99 });
   const [topicForm, setTopicForm] = useState<Omit<LearningTopic, 'id'>>({ title: '', note: '' });
   const [saving, setSaving] = useState(false);
   const [importing, setImporting] = useState(false);
   const [toDelete, setToDelete] = useState<{ type: 'cert' | 'topic'; id: string; title: string } | null>(null);
 
   const startNewCert = () => {
-    setCertForm({ title: '', org: '', date: null, file: null, kind: 'image', visible: true });
+    setCertForm({ title: '', org: '', date: null, file: null, kind: 'image', visible: true, order: snap.certificates.length });
     setCertId(null);
     setMode('new-cert');
   };
@@ -83,6 +83,25 @@ export default function CertificatesPanel({ snap, applySnapshot }: PanelProps) {
     }
   };
 
+  const sortedCertificates = [...snap.certificates].sort((a, b) => (a.order ?? snap.certificates.indexOf(a)) - (b.order ?? snap.certificates.indexOf(b)));
+
+  const moveCertificate = async (index: number, direction: -1 | 1) => {
+    const targetIndex = index + direction;
+    if (targetIndex < 0 || targetIndex >= sortedCertificates.length) return;
+    const current = sortedCertificates[index];
+    const target = sortedCertificates[targetIndex];
+    try {
+      const currentOrder = current.order ?? index;
+      const targetOrder = target.order ?? targetIndex;
+      await updateItem('certificates', current.id, { order: targetOrder });
+      const snapshot = await updateItem('certificates', target.id, { order: currentOrder });
+      applySnapshot(snapshot);
+      toast('success', 'Certificate order updated.');
+    } catch (err) {
+      toast('error', err instanceof AdminApiError ? err.message : 'Could not reorder certificates.');
+    }
+  };
+
   const saveCert = async () => {
     if (!certForm.title.trim()) {
       toast('error', 'Certificate title is required.');
@@ -90,9 +109,10 @@ export default function CertificatesPanel({ snap, applySnapshot }: PanelProps) {
     }
     setSaving(true);
     try {
+      const payload = { ...certForm, order: certForm.order ?? snap.certificates.length };
       const snapshot = certId
-        ? await updateItem('certificates', certId, certForm)
-        : await createItem('certificates', certForm);
+        ? await updateItem('certificates', certId, payload)
+        : await createItem('certificates', payload);
       applySnapshot(snapshot);
       toast('success', certId ? 'Certificate updated.' : 'Certificate added.');
       setMode('list');
@@ -242,13 +262,16 @@ export default function CertificatesPanel({ snap, applySnapshot }: PanelProps) {
           <EmptyRow message="No certificates yet." />
         ) : (
           <ul className="space-y-2">
-            {snap.certificates.map((c) => (
+            {sortedCertificates.map((c, index) => (
               <ItemRow
                 key={c.id}
                 title={c.title}
                 subtitle={`${c.org || 'org pending'}${c.date ? ` · ${formatDate(c.date)}` : ''}`}
                 badges={
                   <div className="flex flex-wrap items-center gap-2">
+                    <span className="chip !px-2 !py-0.5 font-mono text-[10px]">#{index + 1}</span>
+                    <button type="button" onClick={() => void moveCertificate(index, -1)} disabled={index === 0} aria-label={`Move ${c.title} up`} className="rounded-lg border border-line/25 p-1 text-muted hover:text-neon disabled:opacity-30"><ChevronUp className="h-3 w-3" /></button>
+                    <button type="button" onClick={() => void moveCertificate(index, 1)} disabled={index === sortedCertificates.length - 1} aria-label={`Move ${c.title} down`} className="rounded-lg border border-line/25 p-1 text-muted hover:text-neon disabled:opacity-30"><ChevronDown className="h-3 w-3" /></button>
                     <span className={`chip !px-2 !py-0.5 font-mono text-[10px] ${c.visible === false ? '!text-amber-400' : '!text-emerald-400'}`}>
                       {c.visible === false ? 'hidden' : 'public'}
                     </span>
