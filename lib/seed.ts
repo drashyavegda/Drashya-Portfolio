@@ -209,12 +209,12 @@ export const SEED: Snapshot = {
         'An AI-focused learning platform designed to explore smarter and more accessible learning experiences.',
     },
     {
-      id: 'pj-echelon-chess',
-      slug: 'echelon-chess',
-      title: 'Echelon Chess — Custom Chess Engine & Analysis Platform',
+      id: 'pj-scorch-chess',
+      slug: 'scorch-chess',
+      title: 'SCORCH Chess — Custom Chess Engine & Analysis Platform',
       category: 'C++ / AI / Game Development',
       description:
-        'A chess platform built around Echelon, a custom C++17 UCI chess engine. The project combines engine development and search improvements with an interactive chess experience, opening theory study, game analysis and play-against-engine modes.',
+        'A chess platform built around SCORCH, a custom C++17 UCI chess engine. The project combines engine development and search improvements with an interactive chess experience, opening theory study, game analysis and play-against-engine modes.',
       featured: true,
       order: 1,
       highlights: [
@@ -235,7 +235,7 @@ export const SEED: Snapshot = {
         problem:
           'Most chess platforms provide a polished playing experience, but building a chess product from the ground up creates a deeper engineering challenge: the rules, move generation, engine search, analysis tools and user experience all need to work together reliably.',
         solution:
-          'Developed Echelon as a custom chess engine and chess application. The native engine communicates through UCI, while the application provides an interactive board, engine games, opening study and analysis workflows.',
+          'Developed SCORCH as a custom chess engine and chess application. The native engine communicates through UCI, while the application provides an interactive board, engine games, opening study and analysis workflows.',
         process:
           'Built the engine in C++17, added and tested search and evaluation improvements, integrated it with the chess interface, and expanded the product with opening theory, game review, difficulty controls and an Android build using Capacitor.',
         challenges:
@@ -243,9 +243,9 @@ export const SEED: Snapshot = {
         results:
           'Created a working end-to-end chess project with a custom engine, web interface and Android app setup. Engine strength is an ongoing development goal; performance comparisons are experimental and are not presented as a formal rating.',
       },
-      seoTitle: 'Echelon Chess — Custom C++ Chess Engine & Analysis Platform',
+      seoTitle: 'SCORCH Chess — Custom C++ Chess Engine & Analysis Platform',
       seoDescription:
-        'Explore Echelon Chess, a custom C++17 UCI chess engine and chess platform featuring engine play, opening theory, game analysis and Android development.',
+        'Explore SCORCH Chess, a custom C++17 UCI chess engine and chess platform featuring engine play, opening theory, game analysis and Android development.',
     },
   ],
 
