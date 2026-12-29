@@ -171,25 +171,6 @@ export const SEED: Snapshot = {
         'MediNav AI helps users understand health information and navigate healthcare resources more easily.',
     },
     {
-      id: 'pj-quietplace',
-      slug: 'the-quiet-place',
-      title: 'The Quiet Place',
-      category: 'Web Development / Productivity',
-      description:
-        'A workplace discovery platform designed to help users find suitable places to work or study based on their preferences.',
-      featured: false,
-      order: 4,
-      highlights: [],
-      technologies: [],
-      demoUrl: null,
-      githubUrl: null,
-      screenshots: [],
-      caseStudy: { problem: '', solution: '', process: '', challenges: '', results: '' },
-      seoTitle: 'The Quiet Place — Workplace Discovery Platform',
-      seoDescription:
-        'A workplace discovery platform that helps users find suitable places to work or study based on their preferences.',
-    },
-    {
       id: 'pj-learnwise',
       slug: 'learnwise-ai',
       title: 'LearnWise AI',
